@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Chhattisgarh Vehicular Pollution and Temperature Impact Tracker. Verify public RTO data, simulate green policies, and track local heat index.">
+  <title>CG EcoPulse: Chhattisgarh Vehicular Pollution & Temp Impact Monitor</title>
+  <link rel="stylesheet" href="style.css">
+  <!-- Chart.js CDN for interactive visual metrics -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <!-- Premium Sticky Header -->
+  <header>
+    <div class="brand">
+      <div class="brand-icon">🌱</div>
+      <div class="brand-title">
+        <h1>CG EcoPulse</h1>
+        <div class="brand-subtitle">Chhattisgarh Pollution & Temp Management</div>
+      </div>
+    </div>
+    
+    <div class="header-actions">
+      <button class="btn" id="btn-api-config">
+        <span>⚙️</span> API Config
+      </button>
+      <button class="btn btn-primary" id="btn-reset-simulator">
+        Reset Simulator
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Grid Layout -->
+  <main class="container">
+    
+    <!-- Sidebar Left: Interactive SVG map of Chhattisgarh -->
+    <aside class="map-panel">
+      <div class="panel-title">
+        <span>🗺️</span> Chhattisgarh State Map
+      </div>
+      <p class="slider-subtitle" style="margin-top: -0.75rem; margin-bottom: 1rem;">
+        Select an urban center to inspect localized vehicular emissions & microclimate warming data.
+      </p>
+      
+      <div class="map-container">
+        <svg class="svg-map" viewBox="0 0 300 500" xmlns="http://www.w3.org/2000/svg">
+          <!-- Stylized Seahorse boundary of Chhattisgarh -->
+          <path class="map-cg-boundary" d="M 216,46 L 250,70 L 274,131 L 245,160 L 216,190.9 L 193,237 L 160,280 L 140,330 L 136.8,376.6 L 95,460 L 89,460 L 50,420 L 37,407 L 55,340 L 70,300 L 79.7,243.6 L 66,184 L 85,140 L 124,85 Z" />
+          
+          <!-- Connective state corridors (visual enhancement) -->
+          <line x1="204" y1="111" x2="179" y2="161" stroke="rgba(255,255,255,0.05)" stroke-width="1" />
+          <line x1="179" y1="161" x2="144" y2="179" stroke="rgba(255,255,255,0.05)" stroke-width="1" />
+          <line x1="144" y1="179" x2="114" y2="233" stroke="rgba(255,255,255,0.05)" stroke-width="1" />
+          <line x1="114" y1="233" x2="97" y2="237" stroke="rgba(255,255,255,0.05)" stroke-width="1" />
+          <line x1="97" y1="237" x2="80" y2="244" stroke="rgba(255,255,255,0.05)" stroke-width="1" />
+          <line x1="114" y1="233" x2="137" y2="377" stroke="rgba(255,255,255,0.05)" stroke-width="1" />
+          <line x1="144" y1="179" x2="216" y2="191" stroke="rgba(255,255,255,0.05)" stroke-width="1" />
+          
+          <!-- City Nodes -->
+          <!-- Ambikapur (North) -->
+          <g class="map-city-node" id="node-ambikapur" transform="translate(204, 111)" data-city="ambikapur">
+            <circle class="map-city-circle" r="7" />
+            <text class="map-city-text" y="-12">Ambikapur</text>
+          </g>
+          
+          <!-- Korba (Power Hub) -->
+          <g class="map-city-node" id="node-korba" transform="translate(179, 161)" data-city="korba">
+            <circle class="map-city-circle" r="7" />
+            <text class="map-city-text" y="-12">Korba</text>
+          </g>
+          
+          <!-- Bilaspur -->
+          <g class="map-city-node" id="node-bilaspur" transform="translate(144, 179)" data-city="bilaspur">
+            <circle class="map-city-circle" r="7" />
+            <text class="map-city-text" y="-12">Bilaspur</text>
+          </g>
+          
+          <!-- Raigarh (Steel Hub) -->
+          <g class="map-city-node" id="node-raigarh" transform="translate(216, 191)" data-city="raigarh">
+            <circle class="map-city-circle" r="7" />
+            <text class="map-city-text" y="-12">Raigarh</text>
+          </g>
+          
+          <!-- Raipur (Capital) -->
+          <g class="map-city-node active" id="node-raipur" transform="translate(114, 233)" data-city="raipur">
+            <circle class="map-city-circle" r="7" />
+            <text class="map-city-text" y="-12">Raipur</text>
+          </g>
+          
+          <!-- Durg-Bhilai -->
+          <g class="map-city-node" id="node-durg-bhilai" transform="translate(97, 237)" data-city="durg-bhilai">
+            <circle class="map-city-circle" r="7" />
+            <text class="map-city-text" y="18">Durg-Bhilai</text>
+          </g>
+          
+          <!-- Rajnandgaon -->
+          <g class="map-city-node" id="node-rajnandgaon" transform="translate(80, 244)" data-city="rajnandgaon">
+            <circle class="map-city-circle" r="7" />
+            <text class="map-city-text" y="18">Rajnandgaon</text>
+          </g>
+          
+          <!-- Jagdalpur (South Bastar) -->
+          <g class="map-city-node" id="node-jagdalpur" transform="translate(137, 377)" data-city="jagdalpur">
+            <circle class="map-city-circle" r="7" />
+            <text class="map-city-text" y="-12">Jagdalpur</text>
+          </g>
+        </svg>
+      </div>
+    </aside>
+
+    <!-- Main Dashboard Section -->
+    <section class="main-dashboard">
+      
+      <!-- City Info Header Row -->
+      <div class="glass-card city-info-section">
+        <div class="city-header-row">
+          <h2 id="city-title" style="font-size: 1.8rem; font-weight: 800; color: #fff;">Raipur</h2>
+          <span class="city-rto-tag" id="city-rto">RTO: CG-04</span>
+        </div>
+        <p class="city-description" id="city-desc">
+          State Capital. Commercial, administrative, and transport hub with high traffic density, surrounding metal industries, and significant concrete cover.
+        </p>
+      </div>
+
+      <!-- Core Metrics Grid -->
+      <div class="metrics-grid">
+        <!-- Air Quality Card -->
+        <div class="glass-card aqi-card">
+          <div class="card-title">Ambient AQI (Real-time)</div>
+          <div class="card-value" id="aqi-value">154</div>
+          <div class="card-desc">
+            Status: <span id="aqi-status" class="aqi-poor" style="font-weight: 600;">Poor</span>
+            <span style="font-size: 0.65rem; color: var(--text-muted); margin-left: auto;" id="aqi-timestamp">Basline Avg</span>
+          </div>
+        </div>
+
+        <!-- UHI Temp Intensity Card -->
+        <div class="glass-card temp-card">
+          <div class="card-title">UHI Warmth Delta</div>
+          <div class="card-value" id="temp-value">+3.2<span class="card-unit">°C</span></div>
+          <div class="card-desc">
+            Local heat elevation above rural baseline
+          </div>
+        </div>
+
+        <!-- Vehicle Heat Output -->
+        <div class="glass-card waste-heat-card">
+          <div class="card-title">Vehicular Heat Output</div>
+          <div class="card-value" id="heat-value">4.82<span class="card-unit">TJ/d</span></div>
+          <div class="card-desc">
+            Thermal energy rejected by fleet daily
+          </div>
+        </div>
+
+        <!-- CO2 Equivalent Footprint -->
+        <div class="glass-card" style="border-top: 3px solid var(--accent);">
+          <div class="card-title">Tailpipe CO₂e</div>
+          <div class="card-value" id="carbon-value">1,248<span class="card-unit">T/d</span></div>
+          <div class="card-desc">
+            Greenhouse gas emissions equivalent
+          </div>
+        </div>
+      </div>
+
+      <!-- Core Content Grid: Charts + Sliders -->
+      <div class="dashboard-grid">
+        
+        <!-- Left: Interactive Charts and breakdown -->
+        <div class="glass-card chart-panel">
+          <div class="tab-row">
+            <button class="tab-btn active" data-tab="tab-emissions">Source Emissions</button>
+            <button class="tab-btn" data-tab="tab-temperature">Temperature Impact Share</button>
+          </div>
+          
+          <div class="tab-content active" id="tab-emissions">
+            <div class="chart-container">
+              <canvas id="chartEmissions"></canvas>
+            </div>
+            <p class="slider-subtitle" style="font-size: 0.75rem; margin-top: 0.5rem; text-align: center;">
+              Visualizes daily CO₂ equivalent footprint (Metric Tons/Day) by vehicle class.
+            </p>
+          </div>
+          
+          <div class="tab-content" id="tab-temperature">
+            <div class="chart-container">
+              <canvas id="chartTempContribution"></canvas>
+            </div>
+            <p class="slider-subtitle" style="font-size: 0.75rem; margin-top: 0.5rem; text-align: center;">
+              Simulated contribution percentage of vehicle classes vs urban base materials (Concrete, Asphalt) to local temperature elevation.
+            </p>
+          </div>
+        </div>
+
+        <!-- Right: Policy Simulator Control Deck -->
+        <div class="simulator-panel">
+          <div class="simulator-header">
+            <div>
+              <h3 style="font-size: 1.1rem; font-weight: 700;">Policy Simulator</h3>
+              <div class="simulator-subtitle">Simulate city-level microclimate policy adjustments</div>
+            </div>
+            <span class="impact-badge impact-badge-severe" id="simulation-impact-badge">-0.00°C</span>
+          </div>
+
+          <!-- Sliders -->
+          <!-- Slider 1: EV Transition Rate -->
+          <div class="slider-group">
+            <div class="slider-label-row">
+              <span class="slider-title">⚡ EV Transition Rate (2W & Cars)</span>
+              <span class="slider-value" id="val-ev-transition">0%</span>
+            </div>
+            <input type="range" min="0" max="100" value="0" class="range-slider" id="slider-ev-transition">
+            <p class="slider-subtitle" style="font-size: 0.7rem; margin-top: 0.25rem;">
+              Replaces conventional petrol/diesel light vehicles with electric powertrains.
+            </p>
+          </div>
+
+          <!-- Slider 2: Urban Canopy Cover -->
+          <div class="slider-group">
+            <div class="slider-label-row">
+              <span class="slider-title">🌳 Add Urban Green Canopy</span>
+              <span class="slider-value" id="val-green-cover">+0%</span>
+            </div>
+            <input type="range" min="0" max="30" value="0" class="range-slider green-slider" id="slider-green-cover">
+            <p class="slider-subtitle" style="font-size: 0.7rem; margin-top: 0.25rem;">
+              Increases local albedo and evapotranspiration, mitigating heat absorption.
+            </p>
+          </div>
+
+          <!-- Slider 3: Traffic Volume Regulations -->
+          <div class="slider-group">
+            <div class="slider-label-row">
+              <span class="slider-title">🚌 Transit & Heavy Traffic Control</span>
+              <span class="slider-value" id="val-traffic-reduction">Normal</span>
+            </div>
+            <input type="range" min="-50" max="20" value="0" class="range-slider" id="slider-traffic-reduction">
+            <p class="slider-subtitle" style="font-size: 0.7rem; margin-top: 0.25rem;">
+              Restricts private vehicles / diverts long-haul diesel transport out of municipal zones.
+            </p>
+          </div>
+
+          <!-- Live Impact Feedback Widget -->
+          <div style="background: rgba(255, 255, 255, 0.02); border: 1px solid var(--border-color); border-radius: 10px; padding: 0.75rem 1rem; margin-top: 1rem;">
+            <div style="font-size: 0.8rem; font-weight: 600; text-transform: uppercase; color: var(--text-muted); margin-bottom: 0.4rem;">
+              Simulation Projections
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.85rem; margin-bottom: 0.25rem;">
+              <span>CO₂ Emissions Mitigated:</span>
+              <span id="proj-carbon-mitigated" style="color: var(--color-good); font-weight: 600;">0.00 T/day</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.85rem;">
+              <span>Projected Summer Peak:</span>
+              <span id="proj-temp-value" style="color: var(--text-main); font-weight: 600;">41.50 °C</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Vehicle Registration & Emission Explorer -->
+      <div class="glass-card">
+        <h3 style="margin-bottom: 0.75rem; font-size: 1.1rem; display: flex; align-items: center; gap: 0.5rem;">
+          📊 City Fleet Composition & Emission Profile
+        </h3>
+        <p class="slider-subtitle" style="margin-bottom: 1rem;">
+          State-registered vehicular profile for the selected municipality. Check tailpipe emissions contribution per vehicle class.
+        </p>
+        
+        <div class="vehicle-list" id="vehicle-breakdown-list">
+          <!-- Dynamic JS Injection of Vehicle Items -->
+        </div>
+      </div>
+
+      <!-- Scientific Tab Navigation: verification, formulas, RTO databases -->
+      <div class="glass-card">
+        <div class="tab-row" id="tab-nav-verification">
+          <button class="tab-btn active" data-tab="tab-equations">Environmental Formulations</button>
+          <button class="tab-btn" data-tab="tab-sources">Public Data & Auditing</button>
+        </div>
+
+        <!-- Formulas and math equations panel -->
+        <div class="tab-content active" id="tab-equations">
+          <div class="verification-panel" id="verification-math-content">
+            <!-- Dynamic Injection of Scientific Formulas -->
+          </div>
+        </div>
+
+        <!-- Verification portal connections -->
+        <div class="tab-content" id="tab-sources">
+          <p class="slider-subtitle" style="margin-bottom: 1rem;">
+            The metrics computed in this panel are derived from public datasets. Click below to view the official portals and audit registrations, air indices, or emission factors directly:
+          </p>
+          <div class="source-grid" id="verification-sources-content">
+            <!-- Dynamic Injection of Verification Links -->
+          </div>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <!-- Sticky Footer -->
+  <footer>
+    <p>
+      CG EcoPulse © 2026. Made with environmental dedication in Chhattisgarh, India. 
+      Verify all data using the <a href="https://vahan.parivahan.gov.in/vahan4dashboard/" target="_blank">Parivahan Dashboard</a> & <a href="https://cpcb.nic.in/" target="_blank">CPCB Portal</a>.
+    </p>
+  </footer>
+
+  <!-- API Key & Preferences Modal -->
+  <div class="modal" id="modal-api">
+    <div class="modal-content">
+      <button class="modal-close" id="btn-modal-close">&times;</button>
+      <h3 style="margin-bottom: 0.5rem; font-size: 1.25rem;">🛠️ API Configuration Deck</h3>
+      <p class="slider-subtitle" style="margin-bottom: 1.25rem;">
+        Insert a WAQI or OpenAQ API token to query current active telemetry from monitors in Raipur, Durg, Bilaspur, etc. Otherwise, verified regional baselines are deployed.
+      </p>
+      
+      <div class="form-group">
+        <label class="form-label" for="api-provider">API Provider</label>
+        <select class="form-input" id="api-provider">
+          <option value="waqi">WAQI (waqi.info - World Air Quality Index API)</option>
+          <option value="openaq">OpenAQ (openaq.org - Open Global Air Quality)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="api-token">Personal Token / API Key</label>
+        <input type="password" class="form-input" id="api-token" placeholder="Enter API Key/Token">
+      </div>
+
+      <div style="display: flex; gap: 0.75rem; justify-content: flex-end; margin-top: 1.5rem;">
+        <button class="btn" id="btn-api-clear">Clear Key</button>
+        <button class="btn btn-primary" id="btn-api-save">Apply Configuration</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading script files -->
+  <script type="module" src="app.js"></script>
+</body>
+</html>
